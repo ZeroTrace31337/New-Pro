@@ -1,0 +1,740 @@
+/* ==========================================================================
+   NovaAI — Stylesheet
+   Structure:
+   1. Design tokens (CSS variables) — dark theme default, light theme override
+   2. Reset & base
+   3. App shell / layout (sidebar + main)
+   4. Sidebar
+   5. Topbar
+   6. Chat window & messages
+   7. Composer (input area)
+   8. Animations
+   9. Responsive (mobile)
+   ========================================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  /* Brand gradient: violet -> cyan. Used sparingly for the "nova" signature mark
+     (logo, avatar, active states) so it stays a distinctive accent, not wallpaper. */
+  --accent-violet: #7c5cff;
+  --accent-cyan: #22d3ee;
+  --accent-gradient: linear-gradient(135deg, var(--accent-violet), var(--accent-cyan));
+
+  /* Dark theme (default) */
+  --bg-primary: #0b0e14;
+  --bg-secondary: #11151f;
+  --bg-tertiary: #1a2030;
+  --bg-hover: #202739;
+  --border-color: #232838;
+  --text-primary: #e7e9ee;
+  --text-secondary: #9aa3b2;
+  --text-muted: #5b6472;
+  --danger: #ff6b6b;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+
+  /* Type scale */
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --sidebar-width: 280px;
+}
+
+/* Light theme overrides — toggled via [data-theme="light"] on <html> */
+:root[data-theme="light"] {
+  --bg-primary: #fafafb;
+  --bg-secondary: #f1f2f6;
+  --bg-tertiary: #ffffff;
+  --bg-hover: #e9ebf1;
+  --border-color: #e4e6eb;
+  --text-primary: #1a1d29;
+  --text-secondary: #5b6472;
+  --text-muted: #8890a0;
+  --shadow: 0 8px 30px rgba(20, 20, 40, 0.08);
+}
+
+/* ---------- 2. Reset & base ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden; /* app shell manages its own internal scroll regions */
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+ul {
+  list-style: none;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Visible keyboard focus everywhere, for accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent-violet);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. App shell / layout ---------- */
+.app {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ---------- 4. Sidebar ---------- */
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  transition: transform 0.25s ease;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The nova mark: a small four-point "star burst" — the app's signature element,
+   reused as the assistant avatar and the topbar mark for consistency. */
+.brand-mark,
+.welcome-mark,
+.topbar-mark,
+.msg-avatar.assistant {
+  background: var(--accent-gradient);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  display: inline-block;
+  animation: pulse-glow 3.5s ease-in-out infinite;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.new-chat-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.new-chat-btn:hover {
+  border-color: var(--accent-violet);
+  background: var(--bg-hover);
+}
+
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+
+.search-wrap input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.history-section {
+  flex: 1;
+  overflow-y: auto;
+  margin-top: 16px;
+  padding-right: 2px;
+}
+
+.history-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 4px 8px 8px;
+}
+
+.history-empty {
+  display: none;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  padding: 8px;
+}
+
+.history-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.history-item.active {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  box-shadow: inset 2px 0 0 var(--accent-violet);
+}
+
+.history-item span.title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-item .delete-chat {
+  display: none;
+  color: var(--text-muted);
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.history-item:hover .delete-chat {
+  display: flex;
+}
+
+.history-item .delete-chat:hover {
+  color: var(--danger);
+  background: var(--bg-primary);
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border-color);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.footer-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.footer-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.footer-btn-danger:hover {
+  color: var(--danger);
+}
+
+/* Overlay used to dim/close sidebar on mobile */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 20;
+}
+
+/* ---------- 5. Topbar ---------- */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.topbar h1 {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-mark {
+  width: 16px;
+  height: 16px;
+  opacity: 0.85;
+}
+
+/* ---------- 6. Chat window & messages ---------- */
+.chat-window {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.welcome-screen {
+  margin: auto;
+  max-width: 640px;
+  width: 100%;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.welcome-mark {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 20px;
+  animation: pulse-glow 3.5s ease-in-out infinite;
+}
+
+.welcome-screen h2 {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.welcome-sub {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 28px;
+}
+
+.suggestions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.suggestion-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.suggestion-card:hover {
+  border-color: var(--accent-violet);
+  transform: translateY(-1px);
+}
+
+.suggestion-card strong {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.suggestion-card span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.messages {
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 20px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.message {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  animation: fade-in-up 0.25s ease both;
+}
+
+.message.user {
+  flex-direction: row-reverse;
+}
+
+.msg-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.msg-avatar.assistant {
+  width: 16px;
+  height: 16px;
+  margin: 7px;
+}
+
+.msg-avatar.user {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.msg-body {
+  max-width: 78%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.message.user .msg-body {
+  align-items: flex-end;
+}
+
+.msg-bubble {
+  padding: 11px 15px;
+  border-radius: var(--radius-md);
+  font-size: 0.93rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.message.assistant .msg-bubble {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-top-left-radius: 4px;
+}
+
+.message.user .msg-bubble {
+  background: var(--accent-gradient);
+  color: #fff;
+  border-top-right-radius: 4px;
+}
+
+.msg-bubble code {
+  background: rgba(124, 92, 255, 0.12);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+}
+
+.msg-bubble pre {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  margin: 4px 0;
+}
+
+.msg-bubble pre code {
+  background: none;
+  padding: 0;
+}
+
+.msg-time {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  padding: 0 4px;
+}
+
+/* Typing indicator: three dots pulsing in the brand gradient */
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+  padding: 13px 15px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  border-top-left-radius: 4px;
+  width: fit-content;
+}
+
+.typing-indicator span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-violet);
+  animation: typing-bounce 1.2s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.15s;
+  background: var(--accent-cyan);
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* ---------- 7. Composer ---------- */
+.composer {
+  flex-shrink: 0;
+  padding: 12px 20px 16px;
+  background: var(--bg-primary);
+}
+
+.composer-form {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 8px 8px 8px 16px;
+  transition: border-color 0.15s;
+}
+
+.composer-form:focus-within {
+  border-color: var(--accent-violet);
+}
+
+.composer-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  resize: none;
+  max-height: 200px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  padding: 6px 0;
+}
+
+.composer-input::placeholder {
+  color: var(--text-muted);
+}
+
+.send-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--accent-gradient);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.send-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.send-btn:not(:disabled):hover {
+  transform: scale(1.05);
+}
+
+.disclaimer {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* ---------- 8. Animations ---------- */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes typing-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(124, 92, 255, 0));
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    filter: drop-shadow(0 0 8px rgba(124, 92, 255, 0.5));
+    transform: scale(1.06) rotate(6deg);
+  }
+}
+
+/* Blinking cursor shown at the end of a streaming assistant reply */
+.stream-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--accent-violet);
+  vertical-align: middle;
+  margin-left: 2px;
+  animation: blink 0.9s step-start infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- 9. Responsive ---------- */
+@media (max-width: 860px) {
+  .messages {
+    padding: 16px 14px 10px;
+  }
+  .msg-body {
+    max-width: 88%;
+  }
+}
+
+@media (max-width: 720px) {
+  .mobile-only {
+    display: flex !important;
+  }
+
+  .sidebar {
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+    box-shadow: var(--shadow);
+  }
+
+  .app[data-sidebar-open="true"] .sidebar {
+    transform: translateX(0);
+  }
+
+  .app[data-sidebar-open="true"] .sidebar-overlay {
+    display: block;
+  }
+
+  .suggestions {
+    grid-template-columns: 1fr;
+  }
+
+  .composer {
+    padding: 10px 12px 12px;
+  }
+}
+
+.mobile-only {
+  display: none;
+}

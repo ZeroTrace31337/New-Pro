@@ -1,0 +1,16 @@
+{
+  "name": "novaai",
+  "version": "1.0.0",
+  "description": "NovaAI — a modern, ChatGPT/Claude-style AI chatbot web app. Static HTML/CSS/JS frontend with an optional Netlify Function backend.",
+  "private": true,
+  "scripts": {
+    "start": "npx serve . -l 5173",
+    "dev": "npx netlify dev"
+  },
+  "keywords": ["chatbot", "ai", "novaai", "netlify", "javascript"],
+  "license": "MIT",
+  "devDependencies": {
+    "netlify-cli": "^17.0.0",
+    "serve": "^14.2.0"
+  }
+}
